@@ -5,3 +5,4 @@ cryptography
 # midtransclient
 python-dotenv
 requests
+gunicorn
