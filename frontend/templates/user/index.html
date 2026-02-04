@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<header class="hero">
+    <div class="hero-slideshow">
+        <div class="slide" style="background-image: url('{{ url_for('static', filename='images/hotels/hotel_1.jpg') }}');"></div>
+        <div class="slide" style="background-image: url('{{ url_for('static', filename='images/hotels/phoenix_hotel.jpg') }}');"></div>
+        <div class="slide" style="background-image: url('{{ url_for('static', filename='images/hotels/hyat_regency.jpg') }}');"></div>
+        <div class="slide" style="background-image: url('{{ url_for('static', filename='images/hotels/Aman_Amanjiwo_Gallery_1.jpg') }}');"></div>
+    </div>
+    
+    <div class="hero-content">
+        <p class="fade-in-text">SELAMAT DATANG DI YOGYAKARTA</p>
+        <h1 class="fade-in-title">Temukan Kedamaian <br> Dalam Kemewahan</h1>
+        <a href="{{ url_for('user.collection') }}" class="btn-primary fade-in-btn">Jelajahi Sekarang</a>
+    </div>
+</header>
+
+<section id="featured" class="container">
+    <div class="section-header">
+        <p>Rekomendasi Pilihan</p>
+        <h2>Penginapan Eksklusif</h2>
+    </div>
+
+    <div class="grid-wrapper">
+        {% for hotel in hotels %}
+        <div class="card">
+            <div class="card-img-wrap">
+                <img src="{{ url_for('static', filename='images/hotels/' + hotel.image_filename) if hotel.image_filename else 'https://placehold.co/400x300?text=Hotel' }}" alt="{{ hotel.name }}">
+            </div>
+            <div class="card-content">
+                <h3>{{ hotel.name }}</h3>
+                <span class="price">IDR {{ "{:,.0f}".format(hotel.price_per_night or 0) }} <small>/ malam</small></span>
+                <p>{{ hotel.description[:100] }}...</p> 
+                <a href="/booking/{{ hotel.id }}" class="btn-link">Lihat Detail <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="container" style="background-color: var(--white); margin-top: 0;">
+    <div class="section-header">
+        <p>Cita Rasa Lokal</p>
+        <h2>Kuliner Legendaris</h2>
+    </div>
+    
+    <div class="grid-wrapper">
+        {% for food in foods %}
+        <div class="card">
+            <div class="card-img-wrap">
+                <img src="{{ url_for('static', filename='images/kuliner/' + food.image_filename) }}" alt="{{ food.name }}">
+            </div>
+            <div class="card-content">
+                <h3>{{ food.name }}</h3>
+                <span class="price" style="color: var(--text-muted);">{{ food.price_range }}</span>
+                <p>{{ food.description[:80] }}...</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section id="location-discovery" class="location-section">
+    <div class="container">
+        <div class="section-header">
+            <p>STRATEGIC LOCATION</p>
+            <h2>Lokasi Koleksi Hotel Kami</h2>
+            <div style="width: 60px; height: 3px; background: var(--accent); margin: 20px auto;"></div>
+        </div>
+
+        <div class="map-card-wrapper">
+            
+            <div class="map-frame-container">
+                <iframe 
+                    width="100%" 
+                    height="100%" 
+                    style="border:0;" 
+                    loading="lazy" 
+                    allowfullscreen 
+                    referrerpolicy="no-referrer-when-downgrade"
+                    src="https://www.google.com/maps/embed?pb=!1m16!1m12!1m3!1d126497.10093888768!2d110.30138670830155!3d-7.786221147778235!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!2m1!1sluxury%20hotels%20yogyakarta!5e0!3m2!1sid!2sid!4v1709456000000!5m2!1sid!2sid">
+                </iframe>
+            </div>
+
+            <div class="location-details">
+                <h4 class="location-title">
+                    <i class="fas fa-map-marker-alt" style="color: var(--accent);"></i> Titik Lokasi Utama
+                </h4>
+                <ul class="location-list">
+                    <li><strong>1. Amanjiwo:</strong> Borobudur, Magelang</li>
+                    <li><strong>2. The Phoenix Hotel:</strong> Jl. Jend. Sudirman No.9</li>
+                    <li><strong>3. Hyatt Regency:</strong> Jl. Palagan Tentara Pelajar</li>
+                    <li><strong>4. Royal Ambarrukmo:</strong> Jl. Laksda Adisucipto No.81</li>
+                    <li><strong>5. Marriott Hotel:</strong> Ring Road Utara</li>
+                    <li><strong>6. Tentrem Hotel:</strong> Jl. P. Mangkubumi No.72A</li>
+                    <li><strong>7. Sheraton Mustika:</strong> Jl. Laksda Adisucipto</li>
+                    <li><strong>8. Plataran Borobudur:</strong> Dusun Tanjungan</li>
+                </ul>
+                <div class="location-note">
+                    <p>
+                        "Seluruh properti terletak maksimal 15-45 menit dari pusat kota Yogyakarta."
+                    </p>
+                </div>
+            </div>
+        </div> 
+    </div> 
+</section>
+{% endblock %}

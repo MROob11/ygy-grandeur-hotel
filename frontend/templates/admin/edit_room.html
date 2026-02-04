@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Kamar | YGY Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root { --gold: #D4AF37; }
+        body { font-family: 'Montserrat', sans-serif; background: #f3f4f6; }
+        h1, h2 { font-family: 'Playfair Display', serif; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    <!-- Mobile Overlay -->
+    <div id="mobile-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden transition-opacity duration-300"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="w-64 bg-gray-900 text-white flex-col shadow-2xl z-50 fixed h-full transition-transform duration-300 transform -translate-x-full md:translate-x-0 md:static md:flex hidden">
+        <div class="h-20 flex items-center justify-between px-6 border-b border-gray-800">
+            <h1 class="text-xl font-bold tracking-wider">YGY <span class="text-yellow-500">ADMIN</span></h1>
+            <button onclick="toggleSidebar()" class="md:hidden text-gray-400 hover:text-white">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        <nav class="flex-1 p-6">
+            <a href="{{ url_for('admin.admin_dashboard') }}" class="block py-3 px-4 text-gray-400 hover:text-white hover:bg-gray-800 rounded mb-2">
+                <i class="fas fa-arrow-left mr-2"></i> Kembali ke Dashboard
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Content -->
+    <main class="flex-1 overflow-y-auto flex flex-col">
+        <!-- Mobile Header -->
+        <header class="md:hidden h-16 bg-white shadow-sm flex items-center justify-between px-4 z-10 sticky top-0">
+            <div class="flex items-center">
+                <button onclick="toggleSidebar()" class="mr-4 text-gray-600 hover:text-gray-900">
+                    <i class="fas fa-bars text-2xl"></i>
+                </button>
+                <h2 class="text-lg font-bold text-gray-800">Edit Kamar</h2>
+            </div>
+        </header>
+
+        <div class="p-4 md:p-10">
+            <div class="max-w-xl mx-auto bg-white rounded-xl shadow-lg border border-gray-200 p-8">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6 border-b pb-4 hidden md:block">Edit Data Kamar</h2>
+                
+                <form action="{{ url_for('admin.update_room', id=room.id) }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Nama Kamar / Tipe</label>
+                        <input type="text" name="name" value="{{ room.room_name }}" class="w-full px-4 py-3 rounded-lg border focus:ring-2 focus:ring-yellow-500 focus:outline-none" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Milik Hotel</label>
+                        <select name="hotel_id" class="w-full px-4 py-3 rounded-lg border focus:ring-2 focus:ring-yellow-500 focus:outline-none">
+                            {% for h in hotels %}
+                            <option value="{{ h.id }}" {% if h.id == room.hotel_id %}selected{% endif %}>{{ h.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Harga per Malam (Rp)</label>
+                        <input type="number" name="price" value="{{ room.price_per_night | int if room.price_per_night else '' }}" class="w-full px-4 py-3 rounded-lg border focus:ring-2 focus:ring-yellow-500 focus:outline-none" placeholder="Opsional">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Deskripsi Kamar</label>
+                        <textarea name="description" rows="4" class="w-full px-4 py-3 rounded-lg border focus:ring-2 focus:ring-yellow-500 focus:outline-none">{{ room.description or '' }}</textarea>
+                    </div>
+                    
+                    <div class="bg-gray-50 p-4 rounded-lg border">
+                        <label class="block text-sm font-bold text-gray-700 mb-2">Foto Kamar (Opsional)</label>
+                        <input type="file" name="image" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-yellow-50 file:text-yellow-700 hover:file:bg-yellow-100">
+                        {% if room.image_filename %}
+                            <p class="text-xs text-gray-500 mt-2">File saat ini: {{ room.image_filename }}</p>
+                            <img src="{{ url_for('static', filename='images/rooms/' + room.hotel_name|replace(' ', '_') + '/' + room.image_filename) }}" class="h-20 w-auto rounded mt-2">
+                        {% endif %}
+                    </div>
+                    
+                    <div class="flex gap-4 pt-4 flex-col md:flex-row">
+                        <button type="submit" class="flex-1 bg-yellow-600 text-white font-bold py-3 rounded-lg hover:bg-yellow-700 transition">
+                            Simpan Perubahan
+                        </button>
+                        <a href="{{ url_for('admin.admin_dashboard') }}" class="px-6 py-3 bg-gray-200 text-center text-gray-700 font-bold rounded-lg hover:bg-gray-300 transition">
+                            Batal
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('mobile-overlay');
+            
+            if (sidebar.classList.contains('hidden')) {
+                sidebar.classList.remove('hidden');
+                setTimeout(() => {
+                    sidebar.classList.remove('-translate-x-full');
+                }, 10);
+                overlay.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                setTimeout(() => {
+                    sidebar.classList.add('hidden');
+                }, 300);
+                overlay.classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>

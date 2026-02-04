@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YGY Grandeur | Luxury Escape</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800;900&family=Playfair+Display:wght@400;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/material_green.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1a202c',
+                    }
+                }
+            }
+        }
+    </script>
+    {% block head %}{% endblock %}
+
+
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo-brand" onclick="window.location.href='/'">
+            <svg class="logo-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M5 15L3 8L8.5 11L12 4L15.5 11L21 8L19 15H5Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M5 17C5 17.5523 5.44772 18 6 18H18C18.5523 18 19 17.5523 19 17V15H5V17Z" stroke="currentColor" stroke-width="1.5"/>
+                <circle cx="12" cy="4" r="1" fill="currentColor"/>
+            </svg>
+            <div class="logo-text">
+                YGY<span>GRANDEUR</span>
+            </div>
+        </div>
+        
+        <input type="checkbox" id="menu-toggle" class="menu-toggle" style="display:none;">
+        <label for="menu-toggle" class="hamburger">
+            <i class="fas fa-bars"></i>
+        </label>
+
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/koleksi">Collection</a></li>
+            <li><a href="/kuliner">Culinary</a></li>
+            {% if session.get('user_id') %}
+                <li><a href="/profile">Account</a></li>
+                <li><a href="/logout" class="btn-logout-nav">Exit</a></li>
+            {% else %}
+                <li><a href="/login">Sign In</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="flash-message">
+                {{ messages[0] }}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <main>
+        {% block content %}{% endblock %}
+
+        {% if request.path == '/' %}
+        <section class="review-section">
+            <div class="container">
+                <div class="section-header">
+                    <p>TESTIMONI</p>
+                    <h2>Ulasan Pelanggan</h2>
+                </div>
+
+                <div class="review-grid-main">
+                    <div class="form-container-luxury">
+                        <h3 class="form-title">Bagikan Pengalaman Anda</h3>
+                        <form action="/submit_review" method="POST" enctype="multipart/form-data">
+                            <div class="input-group-luxury">
+                                <input type="text" name="nama" placeholder="Nama Lengkap" required>
+                            </div>
+                            
+                            <div class="input-group-luxury">
+                                <select name="rating" required>
+                                    <option value="5">Rating: ★★★★★</option>
+                                    <option value="4">Rating: ★★★★☆</option>
+                                    <option value="3">Rating: ★★★☆☆</option>
+                                </select>
+                            </div>
+
+                            <div class="upload-group-luxury">
+                                <p class="label-upload">UNGGAH FOTO SUASANA</p>
+                                <label for="file-upload" class="custom-file-upload">
+                                    <span>PILIH FOTO</span>
+                                    <i class="fas fa-camera"></i>
+                                </label>
+                                <input id="file-upload" type="file" name="review_image" accept="image/*" onchange="updateFileName(this)">
+                                <span id="file-name-display"></span>
+                            </div>
+
+                            <div class="input-group-luxury">
+                                <textarea name="ulasan" placeholder="Tuliskan ulasan mewah Anda..." rows="4" required></textarea>
+                            </div>
+
+                            <button type="submit" class="btn-submit-luxury">KIRIM ULASAN</button>
+                        </form>
+                    </div>
+
+                    <div class="display-container-luxury">
+                        
+                        <div class="review-filter-wrapper">
+                            <span class="filter-label">Filter:</span>
+                            <div class="filter-options">
+                                <button class="filter-btn active" onclick="filterReviews('all')">Semua</button>
+                                <button class="filter-btn" onclick="filterReviews('5')">5 ★</button>
+                                <button class="filter-btn" onclick="filterReviews('4')">4 ★</button>
+                                <button class="filter-btn" onclick="filterReviews('3')">3 ★</button>
+                            </div>
+                        </div>
+
+                        <div class="scroll-area-luxury" id="review-list">
+                            {% for review in reviews %}
+                            <div class="modern-review-card" data-rating="{{ review.rating }}">
+                                <div class="review-content-flex">
+                                    {% if review.image_filename %}
+                                    <div class="review-user-img">
+                                        <img src="{{ url_for('static', filename='images/review_pelanggan/' + review.image_filename) }}" alt="Review Photo">
+                                    </div>
+                                    {% endif %}
+                                    
+                                    <div class="review-text-data">
+                                        <div class="stars-luxury">
+                                            {% for i in range(review.rating|int) %}★{% endfor %}
+                                        </div>
+                                        <p class="review-quote">"{{ review.content }}"</p>
+                                        <div class="review-footer-line"></div>
+                                        <h4 class="review-author">- {{ review.author }}</h4>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+
+                            <div id="no-review-msg" style="display: none;">
+                                <i class="fas fa-info-circle"></i><br>
+                                Belum ada ulasan untuk rating ini.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <script>
+            // Fungsi update nama file (Bawaan Anda)
+            function updateFileName(input) {
+                var fileName = input.files[0] ? input.files[0].name : "";
+                document.getElementById('file-name-display').innerText = fileName ? "File: " + fileName : "";
+            }
+
+            // FUNGSI FILTER REAL-TIME
+            function filterReviews(rating) {
+                const cards = document.querySelectorAll('.modern-review-card');
+                const buttons = document.querySelectorAll('.filter-btn');
+                const msg = document.getElementById('no-review-msg');
+                let foundAny = false;
+
+                // Update tombol aktif
+                buttons.forEach(btn => {
+                    btn.classList.remove('active');
+                    // Cek teks tombol untuk mencocokkan status aktif
+                    if(rating === 'all' && btn.innerText === 'SEMUA') btn.classList.add('active');
+                    if(btn.innerText.includes(rating)) btn.classList.add('active');
+                });
+
+                // Filter Kartu
+                cards.forEach(card => {
+                    const cardRating = card.getAttribute('data-rating');
+                    
+                    if(rating === 'all' || cardRating === rating) {
+                        card.style.display = 'block';
+                        // Efek Fade In
+                        setTimeout(() => { card.style.opacity = '1'; card.style.transform = 'scale(1)'; }, 10);
+                        foundAny = true;
+                    } else {
+                        card.style.opacity = '0';
+                        card.style.transform = 'scale(0.95)';
+                        setTimeout(() => { card.style.display = 'none'; }, 300);
+                    }
+                });
+
+                // Tampilkan pesan jika kosong
+                setTimeout(() => {
+                    msg.style.display = foundAny ? 'none' : 'block';
+                }, 300);
+            }
+        </script>
+        {% endif %}
+    </main>
+
+    <footer class="main-footer">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <img src="{{ url_for('static', filename='images/logo2.png') }}" alt="Emblem" style="height: 60px; margin-bottom: 20px;">
+                <p>The ultimate curation of Yogyakarta's most prestigious stays and culinary heritage.</p>
+            </div>
+
+            <div class="footer-col">
+                <h4>Contact Us</h4>
+                <ul>
+                    <li><i class="fas fa-map-marker-alt"></i> Jl. Malioboro No. 1, Yogyakarta</li>
+                    <li><i class="fas fa-phone"></i> +62 877 8812 8533</li>
+                    <li><i class="fas fa-envelope"></i> mukhtarfadhlurrohman111206@gmail.com</li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Follow Us</h4>
+                <div class="social-links">
+                    <a href="https://www.instagram.com/walawwwe_/" target="_blank"><i class="fab fa-instagram"></i> Instagram</a>
+                    <a href="https://www.facebook.com/mroob.mroob.3/" target="_blank"><i class="fab fa-facebook"></i> Facebook</a>
+                    <a href="https://www.youtube.com/@covermusik9835" target="_blank"><i class="fab fa-youtube"></i> YouTube</a>
+                </div>
+            </div>
+        </div>
+        <div class="final-creds">
+            <p>&copy; 2026 YGY GRANDEUR LUXURY GROUP. ALL RIGHTS RESERVED.</p>
+        </div>
+    </footer>
+</body>
+</html>

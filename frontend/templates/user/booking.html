@@ -1,0 +1,494 @@
+{% extends 'base.html' %} {% block head %}
+<!-- Xendit Invoice Integration (No Script Needed) -->
+{% endblock %} {% block content %}
+<div class="booking-wrapper">
+  <div class="hotel-header" style="margin-bottom: 50px; text-align: center">
+    <h2 class="serif" style="font-size: 2.5rem; color: var(--dark)">
+      {{ hotel.name }}
+    </h2>
+    <p style="color: var(--text-muted); max-width: 700px; margin: 15px auto">
+      {{ hotel.description[:200] }}...
+    </p>
+    <div
+      style="
+        width: 50px;
+        height: 3px;
+        background: var(--accent);
+        margin: 20px auto;
+      "
+    ></div>
+  </div>
+
+  <form method="POST">
+    <div class="date-selection">
+      <div class="form-group">
+        <label style="display: block; margin-bottom: 10px">
+          <i
+            class="far fa-calendar-alt"
+            style="color: var(--accent); margin-right: 8px"
+          ></i>
+          CHECK IN
+        </label>
+        <input
+          type="text"
+          name="check_in"
+          id="check_in"
+          class="form-control"
+          placeholder="Pilih Tanggal"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label style="display: block; margin-bottom: 10px">
+          <i
+            class="far fa-calendar-check"
+            style="color: var(--accent); margin-right: 8px"
+          ></i>
+          CHECK OUT
+        </label>
+        <input
+          type="text"
+          name="check_out"
+          id="check_out"
+          class="form-control"
+          placeholder="Pilih Tanggal"
+          required
+        />
+      </div>
+    </div>
+
+    <h3
+      class="section-title serif"
+      style="margin-bottom: 30px; font-size: 1.8rem"
+    >
+      Pilih Tipe Kamar
+    </h3>
+
+    {% if rooms %}
+    <div class="room-list-container">
+      {% for room in rooms %}
+      <div class="room-card">
+        <div class="room-image-wrapper">
+          <img
+            src="{{ url_for('static', filename='images/rooms/' + hotel.name|replace(' ', '_') + '/' + room.image_filename) if room.image_filename else 'https://placehold.co/600x400?text=Kamar' }}"
+            class="room-image"
+            alt="{{ room.room_name }}"
+          />
+        </div>
+
+        <div class="room-info">
+          <h4 class="serif" style="font-size: 1.5rem; margin-bottom: 10px">
+            {{ room.room_name }}
+          </h4>
+          <p
+            style="
+              font-size: 0.9rem;
+              color: var(--text-muted);
+              margin-bottom: 20px;
+            "
+          >
+            {{ room.description }}
+          </p>
+
+          <div
+            class="room-features"
+            style="
+              display: flex;
+              gap: 20px;
+              font-size: 0.8rem;
+              font-weight: 600;
+              color: var(--accent);
+            "
+          >
+            <span><i class="fas fa-user-friends"></i> 2 Tamu</span>
+            <span><i class="fas fa-bed"></i> King Bed</span>
+            <span><i class="fas fa-wifi"></i> Free WiFi</span>
+          </div>
+        </div>
+
+        <div class="room-price-section">
+          <div
+            class="price-label"
+            style="
+              font-size: 0.7rem;
+              text-transform: uppercase;
+              letter-spacing: 1px;
+              color: var(--text-muted);
+            "
+          >
+            Harga per malam
+          </div>
+          <div
+            class="price-tag"
+            style="
+              font-size: 1.4rem;
+              font-weight: 800;
+              color: var(--accent);
+              margin: 5px 0 20px 0;
+            "
+          >
+            IDR {{ "{:,.0f}".format(room.price_per_night or 0) }}
+          </div>
+
+          <label class="room-radio-container" style="width: 100%">
+            <input
+              type="radio"
+              name="room_id"
+              value="{{ room.id }}"
+              required
+              style="display: none"
+            />
+            <div
+              class="custom-radio-btn"
+              onclick="highlightCard(this)"
+              style="
+                text-align: center;
+                padding: 12px;
+                border: 2px solid var(--dark);
+                cursor: pointer;
+                font-weight: 800;
+                font-size: 0.75rem;
+                transition: all 0.3s;
+              "
+            >
+              PILIH KAMAR
+            </div>
+          </label>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div
+      class="empty-room-msg"
+      style="
+        padding: 50px;
+        text-align: center;
+        background: #fff;
+        border-radius: 12px;
+      "
+    >
+      <p>Maaf, saat ini tidak ada tipe kamar yang tersedia untuk hotel ini.</p>
+    </div>
+    {% endif %}
+
+    <!-- Total Price Display Area -->
+    <div
+      id="price-summary"
+      style="
+        margin-top: 30px;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        display: none;
+      "
+    >
+      <h4 class="serif">Rincian Harga</h4>
+      <div id="price-breakdown"></div>
+      <div
+        style="
+          margin-top: 10px;
+          font-weight: bold;
+          font-size: 1.2rem;
+          color: var(--accent);
+        "
+      >
+        Total Estimasi: <span id="total-display">Rp 0</span>
+      </div>
+    </div>
+
+    <div
+      class="booking-action-footer"
+      style="
+        margin-top: 50px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 30px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: var(--shadow-light);
+      "
+    >
+      <div class="total-info">
+        <p
+          style="
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-style: italic;
+          "
+        >
+          * Harga final akan dikalkulasi ulang oleh sistem.
+        </p>
+        <p
+          style="
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-style: italic;
+          "
+        >
+          * Termasuk pajak layanan 10%.
+        </p>
+      </div>
+      <button type="button" id="pay-button" class="btn-book-now">
+        BAYAR SEKARANG
+        <i class="fas fa-chevron-right" style="margin-left: 10px"></i>
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- Modal Error/Success (Optional, simple alert for now) -->
+
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"
+/>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+  // Konfigurasi Flatpickr dengan CSS Fix agar harga tidak terpotong
+  // Pass variable dari Backend
+  const holidays = {{ holidays | default([]) | tojson }};
+  const roomPrices = {};
+  {% for room in rooms %}
+  roomPrices["{{ room.id }}"] = {{ room.price_per_night or 0 }};
+  {% endfor %}
+
+  // Logic Harga (Mirroring Backend)
+  function calculateDailyPrice(date, basePrice) {
+      const dateStr = date.toISOString().split('T')[0];
+      const isSunday = date.getDay() === 0;
+      const isHoliday = holidays.includes(dateStr) || isSunday;
+
+      let price = basePrice;
+
+      // Surcharge 50%
+      if (isHoliday) {
+          price += (price * 0.50);
+      }
+
+      // Discount 5%
+      price -= (price * 0.05);
+
+      return Math.round(price);
+  }
+
+  // Simpan instance flatpickr
+  let fpCheckIn, fpCheckOut;
+
+  const flatpickrConfig = {
+      altInput: true,
+      altFormat: "j F Y",
+      dateFormat: "Y-m-d",
+      minDate: "today",
+      minDate: "today",
+      showMonths: 1, // User preference: 1 month for practicality
+      onDayCreate: function(dObj, dStr, fp, dayElem) {
+          // Cek kamar terpilih
+          const selectedRoom = document.querySelector('input[name="room_id"]:checked');
+          let basePrice = 0;
+
+          if (selectedRoom) {
+              basePrice = roomPrices[selectedRoom.value];
+          } else {
+              // Jika tidak ada yang dipilih, pakai harga kamar pertama atau terendah sebagai preview
+              // Di sini kita ambil harga pertama di list roomPrices
+              const firstKey = Object.keys(roomPrices)[0];
+              if(firstKey) basePrice = roomPrices[firstKey];
+          }
+
+          if (basePrice > 0) {
+              const date = dayElem.dateObj;
+              const finalPrice = calculateDailyPrice(date, basePrice);
+
+              // Format K (Ribuan) -> 1.500.000 -> 1.5jt atau 1500k
+              // User minta "1,5 jt" format, tapi space sempit. Kita coba format "1.5jt" atau "950k"
+              let priceText = "";
+              if (finalPrice >= 1000000) {
+                  priceText = (finalPrice / 1000000).toFixed(1) + "jt";
+              } else {
+                  priceText = (finalPrice / 1000).toFixed(0) + "k";
+              }
+
+              // Warna Merah kalau harga naik (Holiday/Sunday)
+              const dateISO = date.toISOString().split('T')[0];
+              const isHigh = holidays.includes(dateISO) || date.getDay() === 0;
+              const priceColor = isHigh ? "#e74c3c" : "#27ae60";
+
+              dayElem.innerHTML += `<span class="calendar-price" style="color: ${priceColor};">${priceText}</span>`;
+          }
+      }
+  };
+
+  fpCheckIn = flatpickr("#check_in", flatpickrConfig);
+  fpCheckOut = flatpickr("#check_out", flatpickrConfig);
+
+  // Event Listeners untuk Kalkulasi Harga
+  document.getElementById('check_in').addEventListener('change', calculateEstimatedPrice);
+  document.getElementById('check_out').addEventListener('change', calculateEstimatedPrice);
+
+  // Listener change room untuk update Calendar
+  const roomRadios = document.querySelectorAll('input[name="room_id"]');
+  roomRadios.forEach(radio => {
+      radio.addEventListener('change', function() {
+          calculateEstimatedPrice();
+          // Redraw calendar agar harga update
+          fpCheckIn.redraw();
+          fpCheckOut.redraw();
+      });
+  });
+
+  // Fungsi Kalkulasi Estimasi (Mirroring Logic Backend Sederhana)
+  function calculateEstimatedPrice() {
+      const checkInVal = document.getElementById('check_in').value;
+      const checkOutVal = document.getElementById('check_out').value;
+      const selectedRoom = document.querySelector('input[name="room_id"]:checked');
+
+      if (checkInVal && checkOutVal && selectedRoom) {
+          const d1 = new Date(checkInVal);
+          const d2 = new Date(checkOutVal);
+          const diffTime = Math.abs(d2 - d1);
+          const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+          if (diffDays > 0) {
+              const basePrice = roomPrices[selectedRoom.value];
+              // Estimasi kasar (tanpa logic libur kompleks backend)
+              // Kita tampilkan "Mulai dari..." atau total kasar
+              const estimatedParams = diffDays * basePrice;
+
+              document.getElementById('price-summary').style.display = 'block';
+              document.getElementById('total-display').innerText = "Rp " + estimatedParams.toLocaleString('id-ID') + " (Harga Dasar)";
+              document.getElementById('price-breakdown').innerHTML = `<p>${diffDays} Malam x Rp ${basePrice.toLocaleString('id-ID')}</p><p class="text-muted text-sm">Diskon dan biaya musim liburan akan dihitung saat pembayaran.</p>`;
+          }
+      }
+  }
+
+  function highlightCard(element) {
+      document.querySelectorAll('.custom-radio-btn').forEach(btn => {
+          btn.style.background = 'transparent';
+          btn.style.color = 'var(--dark)';
+          btn.innerHTML = 'PILIH KAMAR';
+      });
+
+      element.style.background = 'var(--dark)';
+      element.style.color = 'white';
+      element.innerHTML = '<i class="fas fa-check"></i> TERPILIH';
+
+      // Trigger input radio yang ada sebelumnya
+      const radio = element.previousElementSibling;
+      radio.checked = true;
+      // Trigger event change manual karena set checked via JS tidak trigger
+      calculateEstimatedPrice();
+  }
+
+  /// --- KODE PENGGANTI BARU (Versi Xendit) ---
+
+  // Handling Payment
+  const payBtn = document.getElementById('pay-button');
+  if (payBtn) {
+      payBtn.onclick = function(e){
+          e.preventDefault();
+
+          const checkIn = document.getElementById('check_in').value;
+          const checkOut = document.getElementById('check_out').value;
+          const roomRadio = document.querySelector('input[name="room_id"]:checked');
+
+          if(!checkIn || !checkOut || !roomRadio){
+              alert("Mohon lengkapi data pemesanan (Tanggal & Kamar).");
+              return;
+          }
+
+          // Tampilkan Loading
+          payBtn.innerHTML = 'Memproses... <i class="fas fa-spinner fa-spin"></i>';
+          payBtn.disabled = true;
+
+          // Kirim ke Backend
+          fetch('{{ url_for("user.booking", hotel_id=hotel.id) }}', {
+              method: 'POST',
+              headers: {
+                  'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                  check_in: checkIn,
+                  check_out: checkOut,
+                  room_id: roomRadio.value
+                  // Tidak perlu kirim payment_method, backend sudah otomatis Xendit
+              })
+          })
+          .then(response => response.json())
+          .then(data => {
+              if(data.redirect_url){
+                  // SUKSES: Redirect user ke halaman pembayaran Xendit
+                  window.location.href = data.redirect_url;
+              } else {
+                  // GAGAL
+                  alert("Gagal: " + (data.message || "Terjadi kesalahan server"));
+                  payBtn.innerHTML = 'BAYAR SEKARANG <i class="fas fa-chevron-right" style="margin-left: 10px"></i>';
+                  payBtn.disabled = false;
+              }
+          })
+          .catch(error => {
+              console.error('Error:', error);
+              alert("Terjadi kesalahan jaringan.");
+              payBtn.innerHTML = 'BAYAR SEKARANG <i class="fas fa-chevron-right" style="margin-left: 10px"></i>';
+              payBtn.disabled = false;
+          });
+      };
+  }
+</script>
+
+<style>
+  /* CSS FIX: Harga Kalender agar muncul di bawah tanggal */
+  .flatpickr-day {
+    height: 48px !important;
+    line-height: 28px !important;
+  }
+  .calendar-price {
+    display: block;
+    font-size: 9px;
+    font-weight: bold;
+    line-height: 10px;
+    position: absolute;
+    bottom: 4px;
+    width: 100%;
+    text-align: center;
+  }
+
+  /* CSS FIX: Metode Pembayaran Mewah */
+  .luxury-select-wrapper {
+    position: relative;
+    width: 100%;
+  }
+  .luxury-select {
+    appearance: none;
+    -webkit-appearance: none;
+    border: 2px solid #eee !important;
+    background: #fff !important;
+    padding: 10px 15px !important;
+    font-weight: 700 !important;
+    cursor: pointer;
+    border-radius: 8px !important;
+    width: 100%;
+  }
+  .luxury-select-wrapper::after {
+    content: "\f107";
+    font-family: "Font Awesome 5 Free";
+    font-weight: 900;
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--accent);
+    pointer-events: none;
+  }
+
+  .room-card {
+    transition: transform 0.3s ease;
+  }
+  .room-card:has(input[type="radio"]:checked) {
+    border: 2px solid var(--accent) !important;
+    transform: scale(1.02);
+  }
+</style>
+{% endblock %}

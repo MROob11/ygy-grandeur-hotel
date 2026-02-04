@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="container" style="margin-top: 120px; margin-bottom: 50px;">
+    <div class="section-header">
+        <p>Our Collections</p>
+        <h2>Koleksi Hotel Terbaik</h2>
+    </div>
+
+    <div class="grid-wrapper">
+        {% for hotel in hotels %}
+        <div class="card" style="display: flex; flex-direction: column; height: 100%;">
+            <div class="card-img-wrap">
+                <img src="{{ url_for('static', filename='images/hotels/' + hotel.image_filename) if hotel.image_filename else 'https://placehold.co/400x300?text=Hotel' }}" alt="{{ hotel.name }}">
+            </div>
+            <div class="card-content" style="flex: 1; display: flex; flex-direction: column; padding: 20px;">
+                <h3>{{ hotel.name }}</h3>
+                <p style="color: var(--primary); font-size: 0.9rem; margin-bottom: 10px;">
+                    <i class="fas fa-map-marker-alt"></i> {{ hotel.location }}
+                </p>
+                <span class="price">IDR {{ "{:,.0f}".format(hotel.price_per_night or 0) }} <small>/ malam</small></span>
+                <p style="margin: 15px 0 25px; color: #666; font-size: 0.9rem; line-height: 1.6; flex-grow: 1;">
+                    {{ hotel.description[:120] }}...
+                </p>
+                <a href="/booking/{{ hotel.id }}" class="btn-primary" style="display: block; text-align: center; text-decoration: none; margin-top: auto; align-self: stretch;">
+                    <i class="fas fa-calendar-check"></i> Book Now
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section id="hotel-locations" style="padding: 80px 0; background-color: #f8f9fa; border-top: 1px solid #eee;">
+    <div class="container">
+        <div class="section-header" style="text-align: center; margin-bottom: 45px;">
+            <p style="color: var(--primary); font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;">Location Guide</p>
+            <h2 style="font-family: 'Playfair Display', serif; font-size: 2.3rem;">Eksplorasi Lokasi Hotel</h2>
+            <div style="width: 50px; height: 3px; background: var(--primary); margin: 15px auto;"></div>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 25px; background: white; padding: 25px; border-radius: 20px; box-shadow: var(--shadow);">
+            
+            <div style="flex: 2; min-width: 350px; height: 500px; border-radius: 15px; overflow: hidden; border: 1px solid #eee;">
+                <iframe 
+                    width="100%" 
+                    height="100%" 
+                    style="border:0;" 
+                    loading="lazy" 
+                    allowfullscreen 
+                    referrerpolicy="no-referrer-when-downgrade"
+                    src="https://www.google.com/maps/embed?pb=!1m16!1m12!1m3!1d126501.12154497352!2d110.31683416431976!3d-7.772844111357062!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!2m1!1sluxury%20hotels%20yogyakarta!5e0!3m2!1sid!2sid!4v1704185000000!5m2!1sid!2sid">
+                </iframe>
+            </div>
+
+            <div style="flex: 1; min-width: 300px; padding: 10px;">
+                <h4 style="margin-bottom: 20px; color: var(--dark); border-bottom: 2px solid #f0f0f0; padding-bottom: 12px; font-weight: 700;">
+                    <i class="fas fa-hotel" style="color: var(--primary);"></i> Luxury Hotel Nodes
+                </h4>
+                <ul style="list-style: none; padding: 0; font-size: 0.85rem; line-height: 2.2; color: #555;">
+                    <li><i class="fas fa-check-circle" style="color: #2ecc71; margin-right: 8px;"></i> <strong>Amanjiwo:</strong> Area Borobudur</li>
+                    <li><i class="fas fa-check-circle" style="color: #2ecc71; margin-right: 8px;"></i> <strong>The Phoenix:</strong> Pusat Kota (Jetis)</li>
+                    <li><i class="fas fa-check-circle" style="color: #2ecc71; margin-right: 8px;"></i> <strong>Hyatt Regency:</strong> Jogja Utara</li>
+                    <li><i class="fas fa-check-circle" style="color: #2ecc71; margin-right: 8px;"></i> <strong>Royal Ambarrukmo:</strong> Area Depok</li>
+                    <li><i class="fas fa-check-circle" style="color: #2ecc71; margin-right: 8px;"></i> <strong>Marriott:</strong> Ring Road Utara</li>
+                    <li><i class="fas fa-check-circle" style="color: #2ecc71; margin-right: 8px;"></i> <strong>Hotel Tentrem:</strong> Jl. Mangkubumi</li>
+                    <li><i class="fas fa-check-circle" style="color: #2ecc71; margin-right: 8px;"></i> <strong>Sheraton Mustika:</strong> Dekat Bandara</li>
+                    <li><i class="fas fa-check-circle" style="color: #2ecc71; margin-right: 8px;"></i> <strong>Plataran Borobudur:</strong> Bukit Menoreh</li>
+                </ul>
+                <div style="margin-top: 20px; padding: 15px; background: #fff9f0; border-radius: 12px; border: 1px dashed #e67e22;">
+                    <p style="margin: 0; font-size: 0.8rem; color: #d35400; line-height: 1.4;">
+                        <strong>Informasi:</strong> Seluruh properti terletak maksimal 15-45 menit dari pusat kota Yogyakarta.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+{% endblock %}

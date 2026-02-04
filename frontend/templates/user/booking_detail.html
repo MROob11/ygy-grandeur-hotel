@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="detail-container">
+    <div class="detail-card">
+        <div class="detail-header">
+            <span class="order-badge">Konfirmasi Reservasi</span>
+            <h2>#{{ d.id | format_id(d.check_in) }}</h2>
+        </div>
+
+        <div class="detail-body">
+            {% if d.hotel_image %}
+            <img src="{{ url_for('static', filename='images/hotels/' + d.hotel_image) }}" class="hotel-banner-mini">
+            {% endif %}
+            
+            <div class="detail-section">
+                <h4>Informasi Penginapan</h4>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label>Hotel</label>
+                        <p>{{ d.hotel_name }}</p>
+                    </div>
+                    <div class="info-item">
+                        <label>Tipe Kamar</label>
+                        <p>{{ d.room_name }}</p>
+                    </div>
+                    <div class="info-item">
+                        <label>Check-In</label>
+                        <p>{{ d.check_in }}</p>
+                    </div>
+                    <div class="info-item">
+                        <label>Check-Out</label>
+                        <p>{{ d.check_out }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-section">
+                <h4>Rincian Pembayaran</h4>
+                <div class="payment-summary">
+                    <div class="summary-row">
+                        <span>Metode Pembayaran</span>
+                        <strong>{{ d.payment_method if d.payment_method else 'Menunggu' }}</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Status</span>
+                        {% set status_bayar = d.payment_status | lower if d.payment_status else 'pending' %}
+                        <span class="status-pill {{ 'status-success' if status_bayar == 'success' else 'status-pending' }}">
+                            {{ status_bayar | upper }}
+                        </span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>Total Bayar</span>
+                        <p>Rp {{ "{:,.0f}".format(d.total_amount) if d.total_amount else '0' }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="detail-footer" style="margin-bottom: 30px; display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <a href="{{ url_for('user.profile') }}" class="btn-link" style="padding: 15px 30px; display: inline-block; margin-right: 10px;">
+                    <i class="fas fa-arrow-left"></i> Kembali (Debug Status: {{ d.status }})
+                </a>
+            </div>
+            
+            <div style="display: flex; gap: 10px;">
+                {% if d.status != 'cancelled' and d.status != 'request_cancel' %}
+                    <form action="{{ url_for('user.cancel_booking', id=d.id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan pesanan ini?');">
+                        <button type="submit" class="btn-print" style="background-color: #ef4444; color: white; border: none;">
+                            <i class="fas fa-times-circle"></i> {{ 'Batalkan Pesanan' if d.status == 'pending' else 'Ajukan Pembatalan' }}
+                        </button>
+                    </form>
+                {% endif %}
+                
+                {% if d.status == 'request_cancel' %}
+                    <span style="padding: 15px 30px; background: #fbbf24; color: white; border-radius: 8px;">Menunggu Persetujuan Batal</span>
+                {% elif d.status == 'cancelled' %}
+                    <span style="padding: 15px 30px; background: #9ca3af; color: white; border-radius: 8px;">Pesanan Dibatalkan</span>
+                {% endif %}
+
+                <button onclick="window.print()" class="btn-print">
+                    <i class="fas fa-print"></i> Cetak E-Receipt
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
