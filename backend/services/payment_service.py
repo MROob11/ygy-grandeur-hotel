@@ -1,11 +1,13 @@
-import requests
-import base64
-from datetime import datetime
+import os
 
-
-XENDIT_SECRET_KEY = 'xnd_development_pEhopeiAWvFo94wnqXItX4RIyF18SCmL9KLZmE0JKZtD9HFjzRnnruBBfpsm5p'
+# JANGAN PERNAH HARDCODE API KEY DI SINI UTK PRODUCTION!
+# Load dari Environment Variable
+XENDIT_SECRET_KEY = os.environ.get('XENDIT_SECRET_KEY')
 
 def get_xendit_headers():
+    if not XENDIT_SECRET_KEY:
+        raise ValueError("XENDIT_SECRET_KEY belum diset. Pastikan file .env sudah dibuat dan diload!")
+        
     api_key_bytes = (XENDIT_SECRET_KEY + ':').encode('ascii')
     base64_api_key = base64.b64encode(api_key_bytes).decode('ascii')
     return {

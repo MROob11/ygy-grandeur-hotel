@@ -3,3 +3,5 @@ Werkzeug>=3.0.0
 pymysql
 cryptography
 # midtransclient
+python-dotenv
+requests
